@@ -8,7 +8,7 @@ const Fichas = () => {
   const [showForm, setShowForm] = useState(false);
   const [editingFicha, setEditingFicha] = useState(null);
 
-  const API_URL = "http://localhost:8000/api";
+  const API_URL = "http://localhost:5000/api";
 
   // Carregar fichas
   const loadFichas = async () => {

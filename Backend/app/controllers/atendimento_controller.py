@@ -22,49 +22,39 @@ atendimento_bp = Blueprint('atendimento', __name__)
 
 @atendimento_bp.route('/', methods=['GET'])
 def get_atendimentos():
-    """Retorna todos os atendimentos"""
+    """Versão SIMPLIFICADA - apenas funciona"""
     try:
-        # Consulta todos os atendimentos com joins
-        atendimentos = db.session.query(Atendimento)\
-            .join(Empresa, Atendimento.id_empresa == Empresa.id)\
-            .join(Ficha, Atendimento.id_ficha == Ficha.id)\
-            .outerjoin(Consultor, Atendimento.id_consultor == Consultor.id)\
-            .all()
+        print("🔍 DEBUG: Iniciando get_atendimentos")
+        
+        # Consulta SIMPLES sem joins complicados
+        atendimentos = db.session.query(Atendimento).limit(10).all()
         
         resultado = []
         for atend in atendimentos:
-            atend_dict = {
+            # Converter status para string (evita problemas com Enum)
+            status_str = "PENDENTE"
+            if hasattr(atend.status, 'value'):
+                status_str = atend.status.value
+            elif atend.status:
+                status_str = str(atend.status)
+            
+            resultado.append({
                 "id": atend.id,
                 "data_atendimento": atend.data_atendimento.isoformat() if atend.data_atendimento else None,
-                "status": atend.status.value if atend.status else None,
-                
-                # Informações da empresa
+                "status": status_str,
                 "empresa_id": atend.id_empresa,
-                "empresa_nome": atend.empresa.razao_social if atend.empresa else None,
-                "empresa_cnpj": atend.empresa.cnpj if atend.empresa else None,
-                
-                # Informações da ficha
                 "ficha_id": atend.id_ficha,
-                "ficha_codigo": atend.ficha.codigo if atend.ficha else None,
-                "ficha_nome": atend.ficha.nome if atend.ficha else None,
-                
-                # Informações do consultor (opcional)
-                "consultor_id": atend.id_consultor,
-                "consultor_nome": atend.consultor.nome if atend.consultor else None,
-                "consultor_email": atend.consultor.email if atend.consultor else None,
-                
-                # Data de criação/atualização
-                "criado_em": datetime.now().isoformat(),
-                "atualizado_em": datetime.now().isoformat()
-            }
-            resultado.append(atend_dict)
+                "consultor_id": atend.id_consultor
+            })
         
-        logger.info(f"Retornados {len(atendimentos)} atendimentos")
+        print(f"✅ Retornando {len(resultado)} atendimentos")
         return jsonify(resultado), 200
         
     except Exception as e:
-        logger.error(f"Erro ao buscar atendimentos: {e}")
-        return jsonify({"error": "Erro interno ao buscar atendimentos"}), 500
+        print(f"❌ ERRO em atendimentos: {e}")
+        import traceback
+        traceback.print_exc()
+        return jsonify({"error": str(e)}), 500
 
 
 @atendimento_bp.route('/<int:atendimento_id>', methods=['GET'])

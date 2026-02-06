@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { X, Save, Calendar, Clock, FileText, Building, User, Clipboard } from 'lucide-react';
 
 const AtendimentoForm = ({ atendimento, onClose }) => {
-  const API_URL = "http://localhost:8000/api";
+  const API_URL = "http://localhost:5000/api";
   const isEditing = !!atendimento;
 
   // Estados do formulário

@@ -5,7 +5,7 @@ import {
 } from 'lucide-react';
 
 const DashboardHome = ({ onChangeScreen }) => {
-  const API_URL = "http://localhost:8000/api";
+  const API_URL = "http://localhost:5000/api";
   
   const [loading, setLoading] = useState(true);
   const [stats, setStats] = useState({

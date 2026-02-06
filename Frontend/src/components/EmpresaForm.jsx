@@ -5,7 +5,7 @@ const EmpresaModule = () => {
   // --- CONFIGURAÇÃO DA API ---
   // Alterado de 3001 para 8000 para conectar com o Python/FastAPI
   // Se suas rotas no Python tiverem prefixo (ex: /api/empresas), ajuste aqui.
-  const API_URL = 'http://localhost:8000/api/empresas'; 
+  const API_URL = 'http://localhost:5000/api/empresas'; 
 
   // --- ESTADOS ---
   const [view, setView] = useState('list');

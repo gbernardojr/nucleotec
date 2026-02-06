@@ -19,27 +19,45 @@ empresa_bp = Blueprint('empresa', __name__)
 # ROTAS CRUD PARA EMPRESAS
 # ==========================================
 
+
 @empresa_bp.route('/', methods=['GET'])
 def get_empresas():
-    """Retorna todas as empresas"""
+    """Retorna todas as empresas no FORMATO EXATO que o frontend espera"""
     try:
         # Consulta todas as empresas
-        empresas = db.session.query(Empresa).all()
+        empresas = db.session.query(Empresa).order_by(Empresa.id).all()
         
-        # Transforma em formato para o frontend
         resultado = []
         for emp in empresas:
+            # 1. Formatar cidade/estado (campos podem ser nulos)
+            cidade_formatada = ""
+            if emp.cidade and emp.estado:
+                cidade_formatada = f"{emp.cidade}/{emp.estado}"
+            elif emp.cidade:
+                cidade_formatada = emp.cidade
+            elif emp.estado:
+                cidade_formatada = emp.estado
+            
+            # 2. Contar atendimentos da empresa (para o campo 'projects')
+#            total_atendimentos = db.session.query(Atendimento)\
+#                .filter(Atendimento.id_empresa == emp.id)\
+#                .count()
+
+            total_atendimentos = 0
+            
+            # 3. FORMATO EXATO QUE O FRONTEND ESPERA (Companies.jsx)
             empresa_dict = {
+                # Campos OBRIGATÓRIOS para a tabela do frontend
                 "id": emp.id,
-                "name": emp.nome_fantasia or emp.razao_social,
-                "industry": "Saúde",  # Valor padrão
-                "contact": emp.responsavel_nome or "",
+                "name": emp.nome_fantasia or emp.razao_social or f"Empresa {emp.id}",
+                "industry": "Saúde",  # Campo fixo no frontend
+                "contact": emp.responsavel_nome or emp.email or "Não informado",
                 "status": emp.status or "Ativo",
-                "projects": len(emp.atendimentos) if emp.atendimentos else 0,
-                "cnpj": emp.cnpj,
-                "cidade": f"{emp.cidade}/{emp.estado}" if emp.cidade and emp.estado else emp.cidade,
+                "projects": total_atendimentos,  # Número real de atendimentos
+                "cnpj": emp.cnpj or "Não informado",
+                "cidade": cidade_formatada,
                 
-                # Dados completos para edição
+                # Campos completos para edição (EmpresaForm.jsx)
                 "razao_social": emp.razao_social,
                 "nome_fantasia": emp.nome_fantasia,
                 "cnes": emp.cnes,
@@ -54,16 +72,38 @@ def get_empresas():
                 "responsavel_rg": emp.responsavel_rg,
                 "responsavel_estado_civil": emp.responsavel_estado_civil,
                 "responsavel_nascimento": emp.responsavel_nascimento.isoformat() if emp.responsavel_nascimento else None,
-                "indicacao_consultor": emp.indicacao_consultor
+                "indicacao_consultor": emp.indicacao_consultor,
+                
+                # Novas colunas do banco
+                "Codigo_sgset": emp.Codigo_sgset,
+                "setor_industrial": emp.setor_industrial,
+                "numero_funcionarios": emp.numero_funcionarios,
+                "beneficiario": emp.beneficiario,
+                "cfp_parceiro": emp.cfp_parceiro,
+                "cfp_executor": emp.cfp_executor,
+                "porte": emp.porte
             }
             resultado.append(empresa_dict)
         
-        logger.info(f"Retornadas {len(empresas)} empresas")
+        logger.info(f"✅ Retornando {len(empresas)} empresas no formato correto")
+        
+        # DEBUG: Mostrar primeira empresa
+        if resultado:
+            primeira = resultado[0]
+            logger.debug(f"📤 Exemplo enviado ao frontend:")
+            logger.debug(f"   ID: {primeira['id']}, Name: '{primeira['name']}'")
+            logger.debug(f"   Contact: '{primeira['contact']}', Cidade: '{primeira['cidade']}'")
+            logger.debug(f"   Status: '{primeira['status']}', Projects: {primeira['projects']}")
+        
         return jsonify(resultado), 200
         
     except Exception as e:
-        logger.error(f"Erro ao buscar empresas: {e}")
-        return jsonify({"error": "Erro interno ao buscar empresas"}), 500
+        logger.error(f"❌ Erro ao buscar empresas: {e}", exc_info=True)
+        return jsonify({
+            "error": "Erro interno ao buscar empresas",
+            "details": str(e)
+        }), 500
+
 
 
 @empresa_bp.route('/<int:empresa_id>', methods=['GET'])

@@ -27,54 +27,30 @@ atividade_bp = Blueprint('atividade', __name__)
 
 @atividade_bp.route('/', methods=['GET'])
 def listar_atividades():
-    """Lista todas as atividades com informações relacionadas"""
+    """Versão SIMPLIFICADA"""
     try:
-        # Busca atividades e faz join com Atendimento, Empresa e Ficha
-        resultados = db.session.query(Atividade, Atendimento, Empresa, Ficha)\
-            .join(Atendimento, Atividade.atendimento_id == Atendimento.id)\
-            .join(Empresa, Atendimento.id_empresa == Empresa.id)\
-            .join(Ficha, Atendimento.id_ficha == Ficha.id)\
-            .all()
+        print("🔍 DEBUG: Iniciando listar_atividades")
         
-        lista_retorno = []
+        # Consulta básica
+        atividades = db.session.query(Atividade).limit(10).all()
         
-        for ativ, atend, emp, ficha in resultados:
-            # Calcular horas acumuladas deste atendimento específico
-            total_gasto = db.session.query(func.sum(Atividade.horas_gastas))\
-                .filter(Atividade.atendimento_id == atend.id)\
-                .scalar() or 0
-            
-            # Converter data para formato string se necessário
-            data_str = ativ.data_atividade.isoformat() if ativ.data_atividade else None
-            
-            # Montar objeto de resposta
-            atividade_dict = {
+        resultado = []
+        for ativ in atividades:
+            resultado.append({
                 "id": ativ.id,
                 "atendimento_id": ativ.atendimento_id,
-                "data_atividade": data_str,
-                "descricao": ativ.descricao,
-                "horas_gastas": float(ativ.horas_gastas) if ativ.horas_gastas else 0.0,
-                
-                # Dados Extras
-                "nome_empresa": emp.razao_social,
-                "nome_ficha": ficha.nome,
-                
-                # Horas (ajuste conforme seu modelo)
-                "horas_totais_atendimento": float(getattr(atend, 'quantidade_horas', 0) or 0),
-                "horas_acumuladas": float(total_gasto),
-                "horas_restantes": float(getattr(atend, 'quantidade_horas', 0) or 0) - float(total_gasto),
-                
-                # Status do atendimento
-                "status_atendimento": atend.status.value if hasattr(atend.status, 'value') else str(atend.status)
-            }
-            lista_retorno.append(atividade_dict)
+                "descricao": ativ.descricao or "",
+                "horas_gastas": float(ativ.horas_gastas) if ativ.horas_gastas else 0.0
+            })
         
-        logger.info(f"Retornadas {len(resultados)} atividades")
-        return jsonify(lista_retorno), 200
+        print(f"✅ Retornando {len(resultado)} atividades")
+        return jsonify(resultado), 200
         
     except Exception as e:
-        logger.error(f"Erro ao listar atividades: {e}")
-        return jsonify({"error": "Erro interno ao listar atividades"}), 500
+        print(f"❌ ERRO em atividades: {e}")
+        import traceback
+        traceback.print_exc()
+        return jsonify({"error": str(e)}), 500
 
 
 @atividade_bp.route('/', methods=['POST'])

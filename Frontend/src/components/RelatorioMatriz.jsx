@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { FileText, Download, Filter, RefreshCw } from 'lucide-react';
 
 const RelatorioMatriz = () => {
-  const API_URL = "http://localhost:8000/api";
+  const API_URL = "http://localhost:5000/api";
   
   const [loading, setLoading] = useState(true);
   const [empresas, setEmpresas] = useState([]);

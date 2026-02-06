@@ -8,7 +8,7 @@ const Atendimentos = () => {
   const [showForm, setShowForm] = useState(false);
   const [editingAtendimento, setEditingAtendimento] = useState(null);
 
-  const API_URL = "http://localhost:8000/api";
+  const API_URL = "http://localhost:5000/api";
 
   // Carregar atendimentos
   const loadAtendimentos = async () => {

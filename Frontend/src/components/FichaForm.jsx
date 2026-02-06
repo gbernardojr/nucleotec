@@ -2,7 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { X, Save, FileText, Clock } from 'lucide-react';
 
 const FichaForm = ({ ficha, onClose }) => {
-  const API_URL = "http://localhost:8000/api";
+  const API_URL = "http://localhost:5000/api";
   const isEditing = !!ficha;
 
   const [formData, setFormData] = useState({
